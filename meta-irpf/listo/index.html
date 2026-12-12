@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Abriendo WhatsApp… | Lucas Olivera</title>
+<!--
+  Página intermedia: irpf.lucasolipa.com/listo/
+  Tally redirige acá al terminar el formulario. Esta página:
+    1) le avisa a Meta que se completó el formulario (evento estándar "Lead"),
+    2) manda a la persona a WhatsApp con el mismo mensaje que arma Tally.
+
+  En Tally, la URL de "Redirect on completion" pasa a ser:
+    https://irpf.lucasolipa.com/listo/#  +  la URL de WhatsApp que ya tenés
+  (o sea, se agrega "https://irpf.lucasolipa.com/listo/#" adelante, sin tocar el resto).
+-->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '27848212014789530');
+fbq('track', 'PageView');
+</script>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6f7f9;color:#1d2430}
+  main{max-width:420px;padding:32px 24px;text-align:center}
+  h1{font-size:1.3rem;margin:0 0 8px}
+  p{margin:0 0 20px;line-height:1.45;color:#4a5363}
+  a.boton{display:inline-block;background:#25d366;color:#fff;text-decoration:none;
+          font-weight:600;padding:14px 22px;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>¡Listo! Abriendo WhatsApp…</h1>
+  <p>Si no se abre solo en unos segundos, tocá el botón.</p>
+  <a class="boton" id="wa" href="https://wa.me/59892506127">Ir a WhatsApp</a>
+</main>
+<script>
+(function(){
+  var RESPALDO = 'https://wa.me/59892506127';
+
+  // Destino: lo que Tally pone después del "#". Solo se aceptan enlaces de WhatsApp.
+  var destino = location.hash.slice(1);
+  if (/^https?%3A/i.test(destino)) { try { destino = decodeURIComponent(destino); } catch (e) {} }
+  if (!/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(destino)) destino = RESPALDO;
+  document.getElementById('wa').href = destino;
+
+  // Evento "Lead" una sola vez por envío (si recarga la página no se cuenta de nuevo).
+  var clave = 'lead_irpf_' + destino.length + '_' + destino.slice(-40);
+  var yaContado = false;
+  try { yaContado = sessionStorage.getItem(clave) === '1'; } catch (e) {}
+  if (!yaContado) {
+    fbq('track', 'Lead', {content_name: 'Formulario IRPF'});
+    try { sessionStorage.setItem(clave, '1'); } catch (e) {}
+  }
+
+  // Esperar a que cargue el píxel (máx. 2,5 s) para que el evento salga antes de irse.
+  var inicio = Date.now(), ido = false;
+  function irse(){ if (ido) return; ido = true; location.replace(destino); }
+  (function esperar(){
+    if (window.fbq && window.fbq.callMethod) { setTimeout(irse, 600); return; }
+    if (Date.now() - inicio > 2500) { irse(); return; }
+    setTimeout(esperar, 100);
+  })();
+})();
+</script>
+</body>
+</html>
